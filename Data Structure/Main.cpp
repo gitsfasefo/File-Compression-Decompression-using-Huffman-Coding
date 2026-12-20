@@ -1,11 +1,3 @@
-// ============================================================
-// Main Program (Simple Windows GUI) - Connects All 5 Modules
-//   Marwan (Student 1): HuffmanNode.h, HuffmanTree.h, HuffmanTree.cpp
-//   Fady   (Student 2): FrequencyCounter.h, FrequencyCounter.cpp
-//   Maryam (Student 3): Compressor.h, Compressor.cpp
-//   Salma  (Student 4): Decompressor.h, Decompressor.cpp
-//   Seif   (Student 5): FileManager.h, FileManager.cpp
-// ============================================================
 #include <windows.h>
 #include <commdlg.h>
 
@@ -21,26 +13,22 @@
 
 using namespace std;
 
-// Button IDs
 #define BTN_BROWSE_IN   1
 #define BTN_BROWSE_OUT  2
 #define BTN_COMPRESS    3
 #define BTN_DECOMPRESS  4
 #define BTN_SHOW_CODES  5
 
-// Handles to the 3 text boxes on our window
 HWND inputBox;
 HWND outputBox;
 HWND resultBox;
 
-// Reads the text currently typed inside a text box
 string readBox(HWND box) {
     char text[512] = "";
     GetWindowTextA(box, text, 512);
     return stripQuotes(string(text));
 }
 
-// Prints text inside the big result box (converts '\n' to "\r\n" for Windows)
 void showResult(string text) {
     string fixed = "";
     for (int i = 0; i < (int)text.length(); i++) {
@@ -50,7 +38,6 @@ void showResult(string text) {
     SetWindowTextA(resultBox, fixed.c_str());
 }
 
-// Opens Windows File Explorer to pick a file (isSave = false -> Open, true -> Save)
 string pickFile(HWND hwnd, bool isSave) {
     char path[MAX_PATH] = "";
     OPENFILENAMEA dlg = { 0 };
@@ -68,7 +55,6 @@ string pickFile(HWND hwnd, bool isSave) {
     return "";
 }
 
-// Helper: displays frequency table & Huffman codes (Seif + Fady + Marwan)
 void showCodesForFile(string path) {
     string content;
     if (!readFileBytes(path, content)) return;
@@ -88,10 +74,8 @@ void showCodesForFile(string path) {
     deleteTree(root);
 }
 
-// Handles window creation and button clicks
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_CREATE) {
-        // Labels + Input/Output text boxes + Browse buttons
         CreateWindowA("STATIC", "Input File:",  WS_CHILD | WS_VISIBLE, 20, 20, 80, 22, hwnd, 0, 0, 0);
         inputBox  = CreateWindowA("EDIT", "",   WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 105, 18, 370, 24, hwnd, 0, 0, 0);
         CreateWindowA("BUTTON", "Browse...",    WS_CHILD | WS_VISIBLE, 485, 18, 85, 24, hwnd, (HMENU)BTN_BROWSE_IN, 0, 0);
@@ -100,12 +84,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         outputBox = CreateWindowA("EDIT", "",   WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL, 105, 54, 370, 24, hwnd, 0, 0, 0);
         CreateWindowA("BUTTON", "Save As...",   WS_CHILD | WS_VISIBLE, 485, 54, 85, 24, hwnd, (HMENU)BTN_BROWSE_OUT, 0, 0);
 
-        // 3 Main Action Buttons
         CreateWindowA("BUTTON", "Compress",     WS_CHILD | WS_VISIBLE, 20,  96, 175, 34, hwnd, (HMENU)BTN_COMPRESS,   0, 0);
         CreateWindowA("BUTTON", "Decompress",   WS_CHILD | WS_VISIBLE, 208, 96, 175, 34, hwnd, (HMENU)BTN_DECOMPRESS, 0, 0);
         CreateWindowA("BUTTON", "Show Codes",   WS_CHILD | WS_VISIBLE, 395, 96, 175, 34, hwnd, (HMENU)BTN_SHOW_CODES, 0, 0);
 
-        // Scrollable Result Box (fixed-width font so table columns line up neatly)
         resultBox = CreateWindowA("EDIT", "Click 'Browse...' to pick a file, then click Compress, Decompress, or Show Codes.",
                                   WS_CHILD | WS_VISIBLE | WS_BORDER | WS_VSCROLL | ES_MULTILINE | ES_READONLY,
                                   20, 145, 550, 250, hwnd, 0, 0, 0);
@@ -120,7 +102,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             string path = pickFile(hwnd, false);
             if (!path.empty()) {
                 SetWindowTextA(inputBox, path.c_str());
-                // Auto-fill output box
                 if (path.length() > 5 && path.substr(path.length() - 5) == ".huff") {
                     SetWindowTextA(outputBox, (path.substr(0, path.length() - 5) + "_restored.txt").c_str());
                 } else {
@@ -141,7 +122,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 return 0;
             }
 
-            // Capture cout output from our 5 student modules and display it in resultBox
             ostringstream capture;
             streambuf* oldCout = cout.rdbuf(capture.rdbuf());
 
@@ -163,7 +143,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
 
-// Entry point for Windows GUI app
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
     WNDCLASSA wc = { 0 };
     wc.lpfnWndProc   = WindowProc;
