@@ -11,12 +11,12 @@
 #define HUFFMAN_NODE_H
 
 struct Node {
-    unsigned char ch;   // Character / byte value (0 to 255). Unsigned avoids negative array indices.
-    int freq;           // How many times this character (or subtree) appears in the file.
-    Node* left;         // Pointer to left child  (represents bit '0' in the Huffman code).
-    Node* right;        // Pointer to right child (represents bit '1' in the Huffman code).
+    unsigned char ch;   
+    int freq;           
+    Node* left;         
+    Node* right;        
 
-    // Constructor: initializes a new node (leaf node by default when l and r are nullptr).
+    
     Node(unsigned char c, int f, Node* l = nullptr, Node* r = nullptr) {
         ch = c;
         freq = f;
